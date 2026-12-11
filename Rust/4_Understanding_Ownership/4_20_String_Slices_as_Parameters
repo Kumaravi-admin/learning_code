@@ -1,0 +1,80 @@
+/*
+String Slices as Parameters
+
+• Literals aur String dono ke slices le sakte hain, isliye first_word ka signature improve kar sakte hain.
+• Purana signature: fn first_word(s: &String) -> &str
+• Experienced Rustacean ka signature (Listing 4-9): fn first_word(s: &str) -> &str
+• Fayda: ek hi function &String aur &str dono par chalta hai.
+• Agar string slice hai toh seedha pass karo. Agar String hai toh uska slice ya reference pass karo.
+• Ye flexibility deref coercions se aati hai (Chapter 15 mein aayega).
+• String ke reference ke bajay &str lene se API general aur useful ban jata hai, koi functionality khoye bina.
+*/
+
+/*
+Is lesson mein hum ye cover karenge:
+
+1. first_word ka &str parameter wala signature
+2. String ka slice ya reference pass karna
+3. String literal pass karna
+*/
+
+fn main() {
+    let my_string = String::from("hellow world");
+
+    //----------------------------------------------------------------------------------------------------
+    // 2. String ka slice ya reference pass karna
+    //----------------------------------------------------------------------------------------------------
+    // String ka hissa (partial) ya poora slice, dono chalte hain.
+    let word = first_word(&my_string[0..6]);
+    println!("{word}"); // "hellow" (is hisse mein space nahi hai)
+
+    let word = first_word(&my_string[..]);
+    println!("{word}"); // hellow
+
+    // &String bhi chalta hai. Ye poore String ke slice ke barabar hai (deref coercion).
+    let word = first_word(&my_string);
+    println!("{word}"); // hellow
+
+    //----------------------------------------------------------------------------------------------------
+    // 3. String literal pass karna
+    //----------------------------------------------------------------------------------------------------
+    let my_string_literal = "hello world";
+
+    // Literal ka partial ya poora slice bhi chalta hai.
+    let word = first_word(&my_string_literal[0..6]);
+    println!("{word}"); // hello
+
+    let word = first_word(&my_string_literal[..]);
+    println!("{word}"); // hello
+
+    // Literal khud hi &str (slice) hai, isliye slice syntax ke bina bhi chalta hai!
+    let word = first_word(my_string_literal);
+    println!("{word}"); // hello
+}
+
+//----------------------------------------------------------------------------------------------------
+// 1. first_word: &str parameter (Listing 4-9)
+//----------------------------------------------------------------------------------------------------
+// s: &str lene se &String aur &str, dono accept hote hain.
+fn first_word(s: &str) -> &str {
+    let bytes = s.as_bytes();
+
+    for (i, &item) in bytes.iter().enumerate() {
+        if item == b' ' {
+            return &s[0..i];
+        }
+    }
+
+    &s[..]
+}
+
+/*  Terminal output:
+
+hellow
+hellow
+hellow
+hello
+hello
+hello
+
+*/
